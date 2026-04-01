@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compiler Design — Amrita</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--maroon:#8B1045;--maroon-light:#A8195A;--maroon-dark:#5C0A2E;--maroon-bg:#FDF5F8;--maroon-border:#D4689A;--gold:#C9982A;--cream:#FFF8F0}
+body{background:transparent}
+.app{font-family:'EB Garamond',serif;background:var(--maroon-bg);min-height:500px}
+.header{background:var(--maroon-dark);padding:18px 24px;display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--gold)}
+.logo-wrap{width:64px;height:64px;flex-shrink:0;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#000;display:flex;align-items:center;justify-content:center}
+.logo-wrap img{width:100%;height:100%;object-fit:cover}
+.header-title{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:.04em;line-height:1.3}
+.header-sub{font-family:'Cinzel',serif;font-size:11px;color:var(--maroon-border);letter-spacing:.06em;margin-top:3px}
+.motto{font-style:italic;color:#C9982A;font-size:12px;margin-top:4px;font-family:'EB Garamond',serif}
+.screen{display:none;padding:24px}.screen.active{display:block}
+.step-bar{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.stp{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--maroon-border);display:flex;align-items:center;justify-content:center;font-size:12px;font-family:'Cinzel',serif;color:var(--maroon-light);flex-shrink:0;background:var(--maroon-bg)}
+.stp.done{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.stp.active{background:var(--maroon-dark);border-color:var(--gold);color:var(--gold)}
+.stp-line{flex:1;height:1px;background:var(--maroon-border)}
+.stp-line.done{background:var(--maroon)}
+h2{font-family:'Cinzel',serif;font-size:16px;font-weight:600;color:var(--maroon-dark);margin-bottom:6px}
+.sub{font-size:14px;color:#666;margin-bottom:18px;line-height:1.6}
+.stage-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.stage-card{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--maroon-border);border-radius:8px;cursor:pointer;background:#fff;transition:all .18s}
+.stage-card:hover{border-color:var(--maroon-light)}
+.stage-card.selected{border:2px solid var(--maroon);background:var(--maroon-bg)}
+.stage-card.disabled-card{opacity:.28;cursor:not-allowed;pointer-events:none;background:#f9f9f9}
+.sc-num{width:26px;height:26px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px}
+.stage-card.selected .sc-num{background:var(--maroon-dark)}
+.sc-title{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--maroon-dark)}
+.stage-card.selected .sc-title{color:var(--maroon)}
+.sc-io{font-size:12px;color:#777;margin-top:3px;line-height:1.5}
+.sc-io span{color:var(--maroon-light);font-weight:500}
+.disabled-note{font-size:11px;color:#c77;font-style:italic;margin-top:3px}
+.btn-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.btn{padding:9px 22px;font-family:'Cinzel',serif;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px;letter-spacing:.04em;transition:all .18s;border:1.5px solid var(--maroon);background:var(--maroon);color:#fff}
+.btn:hover{background:var(--maroon-dark);border-color:var(--maroon-dark)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn-ghost{background:transparent;color:var(--maroon);border:1.5px solid var(--maroon-border)}
+.btn-ghost:hover{background:var(--maroon-bg);border-color:var(--maroon)}
+.summary-box{background:#fff;border:1.5px solid var(--maroon-border);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.sum-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.sum-row:last-child{margin-bottom:0}
+.sum-label{font-family:'Cinzel',serif;font-size:11px;color:var(--maroon-light);min-width:80px;padding-top:2px;letter-spacing:.03em}
+.sum-val{font-size:13px;color:var(--maroon-dark);font-weight:500}
+.arrow-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#555;background:var(--maroon-bg);padding:3px 10px;border-radius:20px;border:1px solid var(--maroon-border)}
+.arrow-badge b{color:var(--maroon);font-weight:500}
+textarea{width:100%;padding:11px 13px;font-family:'EB Garamond',serif;font-size:14px;line-height:1.6;border:1.5px solid var(--maroon-border);border-radius:8px;color:var(--maroon-dark);background:#fff;resize:vertical;outline:none;min-height:130px}
+textarea:focus{border-color:var(--maroon)}
+textarea::placeholder{color:#bbb}
+.input-format-box{background:#fff8e8;border:1px solid #e0c070;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#6b4a00;line-height:1.7}
+.input-format-box b{font-weight:600;display:block;margin-bottom:4px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.04em}
+.input-format-box code{font-family:monospace;font-size:12px;background:#fff3cc;padding:1px 5px;border-radius:3px}
+.pipeline-header{background:var(--maroon-dark);border-radius:8px 8px 0 0;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.ph-tab{font-family:'Cinzel',serif;font-size:11px;padding:4px 12px;border-radius:20px;cursor:pointer;color:rgba(255,255,255,.5);border:1px solid transparent;transition:all .18s;letter-spacing:.03em}
+.ph-tab.active{background:var(--gold);color:var(--maroon-dark);border-color:var(--gold);font-weight:600}
+.ph-tab:hover:not(.active){color:#fff}
+.output-pane{background:#fff;border:1.5px solid var(--maroon-border);border-top:none;border-radius:0 0 8px 8px;padding:14px 16px;min-height:160px;font-family:'EB Garamond',serif;font-size:13.5px;line-height:1.8}
+.tok-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;padding:4px 9px;border-radius:6px;border:1px solid var(--maroon-border);background:var(--maroon-bg)}
+.tok-k{font-size:10px;color:var(--maroon-light);font-family:'Cinzel',serif;letter-spacing:.03em}
+.tok-v{font-size:12px;font-weight:500;color:var(--maroon-dark);font-family:'EB Garamond',serif}
+.tok-KEYWORD .tok-v{color:#5C0A2E;font-weight:700}
+.tok-NUMBER .tok-v{color:#185FA5}
+.tok-ID .tok-v{color:#0F6E56}
+.tok-RELOP .tok-v{color:#993C1D}
+.tok-ARITH .tok-v{color:#854F0B}
+.tok-ASSIGN .tok-v{color:#993556}
+.tree-out{font-family:'EB Garamond',serif;font-size:13px;line-height:1.9;white-space:pre}
+.sym-table{width:100%;border-collapse:collapse;font-size:13px}
+.sym-table th{text-align:left;padding:6px 10px;font-family:'Cinzel',serif;font-size:11px;color:var(--maroon-light);border-bottom:1px solid var(--maroon-border);letter-spacing:.04em}
+.sym-table td{padding:6px 10px;border-bottom:1px solid #F3E8EF;font-family:'EB Garamond',serif}
+.tac-line{line-height:2;font-family:'EB Garamond',serif;font-size:13.5px}
+.ln{display:inline-block;min-width:22px;color:#bbb;font-size:11px;margin-right:8px;text-align:right;font-family:'Cinzel',serif}
+.tl{color:var(--maroon-dark)}
+.tl-label{color:#185FA5;font-weight:600}
+.tl-if{color:#993C1D}
+.tl-goto{color:#993556}
+.tl-print{color:#0F6E56}
+.asm-instr{color:var(--maroon-dark);font-weight:500}
+.asm-comment{color:#aaa;font-size:12px}
+.asm-label{color:#185FA5;font-weight:700}
+.err-box{background:#FFF0F0;border:1.5px solid #F09595;border-radius:8px;padding:12px 16px;color:#A32D2D;font-size:13px;margin-bottom:14px;font-family:'EB Garamond',serif}
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{background:var(--maroon-bg);border:1px solid var(--maroon-border);border-radius:6px;padding:6px 14px;text-align:center}
+.stat-n{font-size:18px;font-weight:600;color:var(--maroon-dark);font-family:'Cinzel',serif}
+.stat-l{font-size:11px;color:var(--maroon-light);font-family:'Cinzel',serif;letter-spacing:.03em}
+.empty{color:#bbb;font-style:italic;font-size:13px;padding:10px 0}
+.phase-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-family:'Cinzel',serif;background:var(--maroon-bg);color:var(--maroon);border:1px solid var(--maroon-border);margin:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-wrap">
+    <img src="image.png" alt="Amrita" onerror="this.style.display='none'">
+  </div>
+  <div class="header-text">
+    <div class="header-title">Amrita Vishwa Vidyapeetham, Chennai</div>
+    <div class="header-sub">Automata Theory &amp; Compiler Design</div>
+  </div>
+</div>
+
+<!-- STEP 1: SELECT STARTING PHASE -->
+<div class="screen active" id="s1">
+  <div class="step-bar">
+    <div class="stp active">1</div><div class="stp-line"></div>
+    <div class="stp">2</div><div class="stp-line"></div>
+    <div class="stp">3</div>
+  </div>
+  <h2>select starting phase</h2>
+  <p class="sub">Choose the compiler phase where you will provide the input. Phases that require a Parse Tree or Symbol Table as input are handled automatically — you always enter source code or TAC.</p>
+  <div class="stage-grid" id="from-grid">
+
+    <div class="stage-card" data-idx="0" onclick="pickFrom(0,this)">
+      <div class="sc-num">1</div>
+      <div class="sc-body">
+        <div class="sc-title">Lexical Analysis</div>
+        <div class="sc-io">Input: <span>Raw Source Code</span> &rarr; Output: <span>Tokens</span></div>
+      </div>
+    </div>
+
+    <div class="stage-card" data-idx="1" onclick="pickFrom(1,this)">
+      <div class="sc-num">2</div>
+      <div class="sc-body">
+        <div class="sc-title">Syntax Analysis</div>
+        <div class="sc-io">Input: <span>Raw Source Code</span> &rarr; Output: <span>Parse Tree</span></div>
+      </div>
+    </div>
+
+    <!-- Semantic Analysis: disabled for user input — cannot draw a parse tree -->
+    <div class="stage-card disabled-card" data-idx="2">
+      <div class="sc-num" style="background:#bbb">3</div>
+      <div class="sc-body">
+        <div class="sc-title" style="color:#999">Semantic Analysis</div>
+        <div class="sc-io">Input: <span style="color:#bbb">Parse Tree</span> &rarr; Output: <span style="color:#bbb">Symbol Table</span></div>
+        <div class="disabled-note">&#9888; Not selectable — Parse Tree cannot be entered manually</div>
+      </div>
+    </div>
+
+    <!-- Intermediate Code Gen: disabled for user input — cannot draw a parse tree -->
+    <div class="stage-card disabled-card" data-idx="3">
+      <div class="sc-num" style="background:#bbb">4</div>
+      <div class="sc-body">
+        <div class="sc-title" style="color:#999">Intermediate Code Generation</div>
+        <div class="sc-io">Input: <span style="color:#bbb">Parse Tree</span> &rarr; Output: <span style="color:#bbb">Three Address Code</span></div>
+        <div class="disabled-note">&#9888; Not selectable — Parse Tree cannot be entered manually</div>
+      </div>
+    </div>
+
+    <div class="stage-card" data-idx="4" onclick="pickFrom(4,this)">
+      <div class="sc-num">5</div>
+      <div class="sc-body">
+        <div class="sc-title">Code Optimization</div>
+        <div class="sc-io">Input: <span>Three Address Code (TAC)</span> &rarr; Output: <span>Optimized TAC</span></div>
+      </div>
+    </div>
+
+    <div class="stage-card" data-idx="5" onclick="pickFrom(5,this)">
+      <div class="sc-num">6</div>
+      <div class="sc-body">
+        <div class="sc-title">Code Generation</div>
+        <div class="sc-io">Input: <span>Optimized TAC</span> &rarr; Output: <span>Assembly / Machine Code</span></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="btn1" disabled onclick="goStep2()">next &rarr;</button>
+  </div>
+</div>
+
+<!-- STEP 2: SELECT ENDING PHASE -->
+<div class="screen" id="s2">
+  <div class="step-bar">
+    <div class="stp done">&#10003;</div><div class="stp-line done"></div>
+    <div class="stp active">2</div><div class="stp-line"></div>
+    <div class="stp">3</div>
+  </div>
+  <h2>select ending phase</h2>
+  <p class="sub">Choose which phase output you want to see. Only phases at or after your starting phase are available.</p>
+  <div class="stage-grid" id="to-grid">
+    <div class="stage-card" data-idx="0"><div class="sc-num">1</div><div class="sc-body"><div class="sc-title">Lexical Analysis</div><div class="sc-io">Output: <span>Sequence of Tokens</span></div></div></div>
+    <div class="stage-card" data-idx="1"><div class="sc-num">2</div><div class="sc-body"><div class="sc-title">Syntax Analysis</div><div class="sc-io">Output: <span>Parse Tree (AST)</span></div></div></div>
+    <div class="stage-card" data-idx="2"><div class="sc-num">3</div><div class="sc-body"><div class="sc-title">Semantic Analysis</div><div class="sc-io">Output: <span>Symbol Table</span></div></div></div>
+    <div class="stage-card" data-idx="3"><div class="sc-num">4</div><div class="sc-body"><div class="sc-title">Intermediate Code Generation</div><div class="sc-io">Output: <span>Three Address Code</span></div></div></div>
+    <div class="stage-card" data-idx="4"><div class="sc-num">5</div><div class="sc-body"><div class="sc-title">Code Optimization</div><div class="sc-io">Output: <span>Optimized TAC</span></div></div></div>
+    <div class="stage-card" data-idx="5"><div class="sc-num">6</div><div class="sc-body"><div class="sc-title">Code Generation</div><div class="sc-io">Output: <span>Assembly / Machine Code</span></div></div></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="show('s1');show('s2',false)">&#8592; back</button>
+    <button class="btn" id="btn2" disabled onclick="goStep3()">next &rarr;</button>
+  </div>
+</div>
+
+<!-- STEP 3: INPUT & COMPILE -->
+<div class="screen" id="s3">
+  <div class="step-bar">
+    <div class="stp done">&#10003;</div><div class="stp-line done"></div>
+    <div class="stp done">&#10003;</div><div class="stp-line done"></div>
+    <div class="stp active">3</div>
+  </div>
+  <h2>enter input &amp; compile</h2>
+  <div class="summary-box" id="summary"></div>
+  <div class="input-format-box" id="input-format-box"></div>
+  <textarea id="src" rows="6" placeholder="Enter your input here..."></textarea>
+  <div class="btn-row" style="margin-top:14px">
+    <button class="btn btn-ghost" onclick="show('s2');show('s3',false)">&#8592; back</button>
+    <button class="btn" onclick="doCompile()">compile &#9656;</button>
+  </div>
+</div>
+
+<!-- STEP 4: OUTPUT -->
+<div class="screen" id="s4">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="margin:0">output</h2>
+    <button class="btn btn-ghost" style="padding:6px 14px;font-size:11px" onclick="show('s3');show('s4',false)">&#8592; edit input</button>
+  </div>
+  <div id="err-zone"></div>
+  <div class="pipeline-header" id="p-tabs"></div>
+  <div class="output-pane" id="p-body"></div>
+  <div class="stat-row" id="p-stats"></div>
+</div>
+
+</div><!-- /.app -->
+
+<script>
+// ─── STAGE METADATA ───────────────────────────────────────────────────────────
+// fromIdx: the index used for "start" selection (maps to what the user enters)
+// We use indices 0–5 matching the 6 phases.
+// Phase 2 (Semantic) and Phase 3 (ICG) are DISABLED as start phases.
+
+const STAGES = [
+  { name:'Lexical Analysis',       inputDesc:'Raw Source Code',          outputDesc:'Sequence of Tokens',         key:'tokens' },
+  { name:'Syntax Analysis',        inputDesc:'Raw Source Code',          outputDesc:'Parse Tree (AST)',           key:'ast'    },
+  { name:'Semantic Analysis',      inputDesc:'Raw Source Code',          outputDesc:'Symbol Table',               key:'sym'    },
+  { name:'Intermediate Code Gen',  inputDesc:'Raw Source Code',          outputDesc:'Three Address Code',         key:'tac'    },
+  { name:'Code Optimization',      inputDesc:'Three Address Code (TAC)', outputDesc:'Optimized TAC',              key:'opt'    },
+  { name:'Code Generation',        inputDesc:'Optimized TAC',            outputDesc:'Assembly / Machine Code',    key:'asm'    },
+];
+
+// Phases that accept source code as input (indices 0,1,2,3)
+const SOURCE_CODE_PHASES = new Set([0,1,2,3]);
+// Phases disabled as start (user cannot type parse tree)
+const DISABLED_START = new Set([2,3]);
+
+const FORMAT_HINTS = {
+  src: `<b>Raw Source Code format</b>
+Assignments: <code>x = 5</code> or <code>x = a + 2</code><br>
+If/else: <code>if a &lt; b: x = a</code> followed by <code>else: x = b</code><br>
+Print: <code>print(x)</code><br>
+Operators: <code>+ - * /</code> &nbsp; Relational: <code>== != &lt; &gt; &lt;= &gt;=</code>`,
+
+  tac: `<b>Three Address Code format</b>
+Assignments: <code>x = 5</code> &nbsp; or &nbsp; <code>t1 = a + b</code> then <code>x = t1</code><br>
+Conditionals: <code>if a &lt; b goto L1</code><br>
+Goto: <code>goto L2</code><br>
+Labels: <code>L1:</code><br>
+Print: <code>print x</code>`,
+
+  opt: `<b>Optimized TAC format</b>
+Same as Three Address Code but already collapsed — no temp variables needed:<br>
+<code>x = a + 10</code> directly (no t1 intermediate)<br>
+Labels, goto, print same as TAC.`,
+};
+
+const TEMPLATES = {
+  src: `a = 3\nb = 6\nif a < b: a = a + 10\nelse: a = a\nprint(a)`,
+  tac: `a = 3\nb = 6\nif a < b goto L1\ngoto L2\nL1:\nt1 = a + 10\na = t1\ngoto L3\nL2:\nL3:\nprint a`,
+  opt: `a = 3\nb = 6\nif a < b goto L1\ngoto L2\nL1:\na = a + 10\ngoto L3\nL2:\nL3:\nprint a`,
+};
+
+let fromIdx = null, toIdx = null;
+
+function show(id, on=true) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (on) document.getElementById(id).classList.add('active');
+}
+
+function pickFrom(idx, el) {
+  if (DISABLED_START.has(idx)) return;
+  document.querySelectorAll('#from-grid .stage-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  fromIdx = idx;
+  document.getElementById('btn1').disabled = false;
+}
+
+function goStep2() {
+  if (fromIdx === null) return;
+  show('s2');
+  const cards = document.querySelectorAll('#to-grid .stage-card');
+  cards.forEach((c, i) => {
+    c.classList.remove('selected','disabled-card');
+    c.onclick = null;
+    if (i >= fromIdx) {
+      c.onclick = () => pickTo(i, c);
+    } else {
+      c.classList.add('disabled-card');
+    }
+  });
+  toIdx = null;
+  document.getElementById('btn2').disabled = true;
+}
+
+function pickTo(idx, el) {
+  document.querySelectorAll('#to-grid .stage-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  toIdx = idx;
+  document.getElementById('btn2').disabled = false;
+}
+
+function goStep3() {
+  if (toIdx === null) return;
+  const fromS = STAGES[fromIdx], toS = STAGES[toIdx];
+
+  document.getElementById('summary').innerHTML = `
+    <div class="sum-row"><span class="sum-label">From</span><span class="sum-val">${fromS.name}</span></div>
+    <div class="sum-row"><span class="sum-label">To</span><span class="sum-val">${toS.name}</span></div>
+    <div class="sum-row"><span class="sum-label">Pipeline</span><div style="display:flex;flex-wrap:wrap;gap:4px">
+      ${STAGES.slice(fromIdx, toIdx+1).map(s=>`<span class="phase-badge">${s.name}</span>`).join('<span style="color:var(--maroon-light);align-self:center;font-size:14px"> &#8594; </span>')}
+    </div></div>
+    <div class="sum-row"><span class="sum-label">Input</span><span class="arrow-badge"><b>${fromS.inputDesc}</b></span></div>
+    <div class="sum-row" style="margin-bottom:0"><span class="sum-label">Output</span><span class="arrow-badge"><b>${toS.outputDesc}</b></span></div>
+  `;
+
+  // Show the right format hint and template
+  let fmtKey = SOURCE_CODE_PHASES.has(fromIdx) ? 'src' : (fromIdx === 4 ? 'tac' : 'opt');
+  document.getElementById('input-format-box').innerHTML = FORMAT_HINTS[fmtKey];
+  document.getElementById('src').value = TEMPLATES[fmtKey];
+  document.getElementById('src').placeholder = `Enter ${fromS.inputDesc.toLowerCase()} here...`;
+  show('s3');
+}
+
+// ─── COMPILE ─────────────────────────────────────────────────────────────────
+function doCompile() {
+  const raw = document.getElementById('src').value.trim();
+  if (!raw) return;
+
+  let compiled = {};
+  try {
+    // Determine input type
+    if (SOURCE_CODE_PHASES.has(fromIdx)) {
+      // Input is raw source code — run all phases from scratch
+      compiled.tokens = lexer(raw);
+      compiled.ast    = buildAST(compiled.tokens);
+      compiled.sym    = semantics(compiled.ast);
+      compiled.tac    = genTAC(compiled.ast);
+      compiled.opt    = optimize(compiled.tac);
+      compiled.asm    = genASM(compiled.opt);
+    } else if (fromIdx === 4) {
+      // Input is TAC
+      const tacLines = parseTACInput(raw);
+      compiled.tac   = tacLines;
+      compiled.opt   = optimize(tacLines);
+      compiled.asm   = genASM(compiled.opt);
+      // Fill dummy upstream so tabs don't crash
+      compiled.tokens = [];
+      compiled.ast    = {value:'PROGRAM',children:[]};
+      compiled.sym    = {};
+    } else if (fromIdx === 5) {
+      // Input is Optimized TAC
+      const optLines  = parseTACInput(raw);
+      compiled.opt    = optLines;
+      compiled.asm    = genASM(optLines);
+      compiled.tokens = [];
+      compiled.ast    = {value:'PROGRAM',children:[]};
+      compiled.sym    = {};
+      compiled.tac    = optLines;
+    }
+  } catch(e) {
+    document.getElementById('err-zone').innerHTML = `<div class="err-box">&#9888; Error: ${e.message}</div>`;
+    document.getElementById('p-tabs').innerHTML = '';
+    document.getElementById('p-body').innerHTML = '';
+    document.getElementById('p-stats').innerHTML = '';
+    show('s4'); return;
+  }
+
+  document.getElementById('err-zone').innerHTML = '';
+
+  // Build tabs only for phases in the selected range
+  const phases = STAGES.slice(fromIdx, toIdx + 1);
+  const tabs = document.getElementById('p-tabs');
+  tabs.innerHTML = phases.map((p,i) =>
+    `<div class="ph-tab${i===0?' active':''}" data-key="${p.key}" onclick="switchTab(this,'${p.key}',${JSON.stringify(compiled).replace(/"/g,'&quot;')})">${p.name}</div>`
+  ).join('');
+
+  renderPane(phases[0].key, compiled);
+
+  const statItems = [];
+  if (compiled.tokens && compiled.tokens.length) statItems.push({n:compiled.tokens.length, l:'tokens'});
+  if (compiled.ast) statItems.push({n:countN(compiled.ast), l:'AST nodes'});
+  if (compiled.sym) statItems.push({n:Object.keys(compiled.sym).length, l:'symbols'});
+  if (compiled.tac && compiled.tac.length) statItems.push({n:compiled.tac.length, l:'TAC lines'});
+  if (compiled.opt && compiled.opt.length) statItems.push({n:compiled.opt.length, l:'opt. lines'});
+  document.getElementById('p-stats').innerHTML = statItems.map(s =>
+    `<div class="stat"><div class="stat-n">${s.n}</div><div class="stat-l">${s.l}</div></div>`
+  ).join('');
+
+  show('s4');
+}
+
+// Store last compiled result globally so tabs can re-render without re-parsing
+let _lastCompiled = {};
+function doCompileStore() {
+  // replaced inline in doCompile above
+}
+
+function switchTab(el, key, compiledJSON) {
+  document.querySelectorAll('.ph-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // Re-run compile from current textarea
+  const raw = document.getElementById('src').value.trim();
+  let c = {};
+  try {
+    if (SOURCE_CODE_PHASES.has(fromIdx)) {
+      c.tokens = lexer(raw); c.ast = buildAST(c.tokens); c.sym = semantics(c.ast);
+      c.tac = genTAC(c.ast); c.opt = optimize(c.tac); c.asm = genASM(c.opt);
+    } else if (fromIdx === 4) {
+      const t = parseTACInput(raw); c.tac = t; c.opt = optimize(t); c.asm = genASM(c.opt);
+      c.tokens=[]; c.ast={value:'PROGRAM',children:[]}; c.sym={};
+    } else {
+      const t = parseTACInput(raw); c.opt = t; c.asm = genASM(t);
+      c.tokens=[]; c.ast={value:'PROGRAM',children:[]}; c.sym={}; c.tac=t;
+    }
+  } catch(e) {}
+  renderPane(key, c);
+}
+
+function renderPane(key, c) {
+  const box = document.getElementById('p-body');
+  if (key === 'tokens') {
+    if (!c.tokens || !c.tokens.length) { box.innerHTML = '<div class="empty">no tokens produced</div>'; return; }
+    box.innerHTML = '<div class="tok-wrap">' +
+      c.tokens.map(([k,v]) => `<div class="tok tok-${k}"><span class="tok-k">${k}</span><span class="tok-v">${v}</span></div>`).join('') +
+      '</div>';
+  } else if (key === 'ast') {
+    box.innerHTML = renderASTGraph(c.ast);
+  } else if (key === 'sym') {
+    const rows = Object.entries(c.sym || {});
+    if (!rows.length) { box.innerHTML = '<div class="empty">no symbols found</div>'; return; }
+    box.innerHTML = '<table class="sym-table"><tr><th>Identifier</th><th>Type</th><th>Scope</th></tr>' +
+      rows.map(([k,v]) => `<tr><td>${k}</td><td>${v}</td><td>global</td></tr>`).join('') + '</table>';
+  } else if (key === 'tac') {
+    renderTAC(box, c.tac || []);
+  } else if (key === 'opt') {
+    renderTAC(box, c.opt || [], true);
+  } else if (key === 'asm') {
+    box.innerHTML = (c.asm || []).map(({type,text}) => {
+      if (type === 'label') return `<div><span class="asm-label">${text}</span></div>`;
+      const [main,...rest] = text.split(';');
+      return `<div><span style="display:inline-block;width:16px"></span><span class="asm-instr">${main.trim()}</span>${rest.length ? `<span class="asm-comment">  ; ${rest.join(';')}</span>` : ''}</div>`;
+    }).join('');
+  }
+}
+
+function renderTAC(box, lines) {
+  box.innerHTML = lines.map((l,i) => {
+    const cls = l.endsWith(':') ? 'tl-label' : l.startsWith('if ') ? 'tl-if' : l.startsWith('goto') ? 'tl-goto' : l.startsWith('print') ? 'tl-print' : 'tl';
+    return `<div class="tac-line"><span class="ln">${i+1}</span><span class="${cls}">${l}</span></div>`;
+  }).join('');
+}
+
+// ─── AST GRAPH RENDERER ──────────────────────────────────────────────────────
+function renderASTGraph(ast) {
+  if (!ast) return '<div class="empty">no AST produced</div>';
+
+  // Color map by node type
+  const COLORS = {
+    PROGRAM: {fill:'#EEEDFE',stroke:'#534AB7',text:'#3C3489'},
+    IF:      {fill:'#FCEBEB',stroke:'#A32D2D',text:'#791F1F'},
+    COND:    {fill:'#FCEBEB',stroke:'#A32D2D',text:'#791F1F'},
+    THEN:    {fill:'#EAF3DE',stroke:'#3B6D11',text:'#27500A'},
+    ELSE:    {fill:'#FAEEDA',stroke:'#854F0B',text:'#633806'},
+    PRINT:   {fill:'#E6F1FB',stroke:'#185FA5',text:'#0C447C'},
+    '=':     {fill:'#E1F5EE',stroke:'#0F6E56',text:'#085041'},
+    '+':     {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '-':     {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '*':     {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '/':     {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '<':     {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '>':     {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '<=':    {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '>=':    {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '==':    {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+    '!=':    {fill:'#FAECE7',stroke:'#993C1D',text:'#712B13'},
+  };
+  const NUM_COLOR  = {fill:'#FAEEDA',stroke:'#BA7517',text:'#633806'};
+  const ID_COLOR   = {fill:'#F1EFE8',stroke:'#5F5E5A',text:'#444441'};
+
+  function getColor(val) {
+    if (COLORS[val]) return COLORS[val];
+    if (/^\d+$/.test(val)) return NUM_COLOR;
+    return ID_COLOR;
+  }
+
+  // Layout: assign each node an (x,y) by level + position
+  const NW = 72, NH = 32, HGAP = 16, VGAP = 56;
+
+  // First pass: compute subtree width for each node
+  function subtreeWidth(node) {
+    const ch = node.children || [];
+    if (!ch.length) return NW;
+    const total = ch.reduce((s,c) => s + subtreeWidth(c), 0) + HGAP * (ch.length - 1);
+    return Math.max(NW, total);
+  }
+
+  // Second pass: assign x,y positions
+  const positions = [];
+  function layout(node, x, y) {
+    const ch = node.children || [];
+    const sw = subtreeWidth(node);
+    const cx = x + sw / 2;
+    positions.push({node, cx, cy: y});
+    if (!ch.length) return;
+    let childX = x;
+    ch.forEach(c => {
+      const csw = subtreeWidth(c);
+      layout(c, childX, y + NH + VGAP);
+      childX += csw + HGAP;
+    });
+  }
+  layout(ast, 0, 0);
+
+  // Compute bounds
+  const maxX = Math.max(...positions.map(p => p.cx + NW/2)) + 20;
+  const maxY = Math.max(...positions.map(p => p.cy + NH)) + 20;
+  const svgW = Math.max(maxX, 500);
+  const svgH = maxY + 40;
+
+  // Build node index for edge lookup
+  const nodeMap = new Map();
+  function indexNodes(node) {
+    nodeMap.set(node, positions.find(p => p.node === node));
+    (node.children||[]).forEach(indexNodes);
+  }
+  indexNodes(ast);
+
+  // Build SVG lines (edges)
+  let edges = '';
+  function drawEdges(node) {
+    const p = nodeMap.get(node);
+    if (!p) return;
+    (node.children||[]).forEach(child => {
+      const cp = nodeMap.get(child);
+      if (!cp) return;
+      edges += `<line x1="${p.cx}" y1="${p.cy+NH}" x2="${cp.cx}" y2="${cp.cy}" stroke="#C4A0B5" stroke-width="1" marker-end="url(#ast-arrow)"/>`;
+      drawEdges(child);
+    });
+  }
+  drawEdges(ast);
+
+  // Build SVG nodes
+  let nodes = '';
+  positions.forEach(({node, cx, cy}) => {
+    const col = getColor(node.value);
+    const label = node.value === '=' ? '= (assign)' : node.value;
+    const rx = cx - NW/2;
+    nodes += `<g>
+      <rect x="${rx}" y="${cy}" width="${NW}" height="${NH}" rx="6"
+        fill="${col.fill}" stroke="${col.stroke}" stroke-width="1"/>
+      <text x="${cx}" y="${cy + NH/2}" text-anchor="middle" dominant-baseline="central"
+        font-family="'EB Garamond',serif" font-size="11" font-weight="600" fill="${col.text}">${label.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>
+    </g>`;
+  });
+
+  // Legend
+  const legendItems = [
+    {label:'PROGRAM', col:COLORS.PROGRAM},
+    {label:'= assign', col:COLORS['=']},
+    {label:'IF / COND', col:COLORS.IF},
+    {label:'THEN', col:COLORS.THEN},
+    {label:'ELSE', col:COLORS.ELSE},
+    {label:'operator', col:COLORS['+']},
+    {label:'identifier', col:ID_COLOR},
+    {label:'literal', col:NUM_COLOR},
+    {label:'PRINT', col:COLORS.PRINT},
+  ];
+  const lgStartY = svgH + 10;
+  let legend = `<rect x="0" y="${lgStartY}" width="${svgW}" height="70" rx="8" fill="#FDF5F8" stroke="#D4689A" stroke-width="0.5"/>
+    <text x="${svgW/2}" y="${lgStartY+14}" text-anchor="middle" font-family="'Cinzel',serif" font-size="10" fill="#A8195A">legend</text>`;
+  const perRow = 5;
+  const lw = svgW / perRow;
+  legendItems.forEach((item, i) => {
+    const lx = (i % perRow) * lw + 8;
+    const ly = lgStartY + 20 + Math.floor(i / perRow) * 26;
+    legend += `<rect x="${lx}" y="${ly}" width="60" height="18" rx="4" fill="${item.col.fill}" stroke="${item.col.stroke}" stroke-width="0.8"/>
+      <text x="${lx+30}" y="${ly+9}" text-anchor="middle" dominant-baseline="central" font-family="'EB Garamond',serif" font-size="10" font-weight="600" fill="${item.col.text}">${item.label}</text>`;
+  });
+
+  const totalH = lgStartY + 80;
+  return `<div style="overflow-x:auto;padding:4px 0">
+    <svg width="100%" viewBox="0 0 ${svgW} ${totalH}" style="min-width:${Math.min(svgW,320)}px;display:block">
+      <defs>
+        <marker id="ast-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#C4A0B5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      ${edges}
+      ${nodes}
+      ${legend}
+    </svg>
+  </div>`;
+}
+
+function treeStr(node, prefix, isLast) {
+  if (!node) return '';
+  const conn = prefix === '' ? '' : isLast ? '└─ ' : '├─ ';
+  const clr = {PROGRAM:'#5C0A2E',IF:'#993C1D',COND:'#993C1D',THEN:'#3B6D11',ELSE:'#854F0B',PRINT:'#0F6E56','=':'#993556','+':'#185FA5','-':'#185FA5','*':'#185FA5','/':'#185FA5'}[node.value] || '#666';
+  let h = `${prefix}${conn}<span style="color:${clr};font-weight:600">${node.value}</span>\n`;
+  const ch = node.children || [];
+  ch.forEach((c,i) => {
+    const np = prefix === '' ? '' : prefix + (isLast ? '   ' : '│  ');
+    h += treeStr(c, np, i === ch.length - 1);
+  });
+  return h;
+}
+function countN(n) { if (!n) return 0; return 1 + (n.children||[]).reduce((a,c) => a+countN(c), 0); }
+
+// ─── LEXER ────────────────────────────────────────────────────────────────────
+function lexer(code) {
+  const spec = [
+    ['NUMBER',/\d+/],['KEYWORD',/\b(if|else|print)\b/],['RELOP',/==|!=|>=|<=|>|</],
+    ['ASSIGN',/=/],['ARITH',/[+\-*/]/],['LPAREN',/\(/],['RPAREN',/\)/],
+    ['COLON',/:/],['ID',/[a-zA-Z_][a-zA-Z0-9_]*/],['NEWLINE',/\n/],['SKIP',/[ \t]+/],['MISMATCH',/./]
+  ];
+  const re = new RegExp(spec.map(([n,p]) => `(?<${n}>${p.source})`).join('|'), 'g');
+  const tokens = []; let m;
+  while ((m = re.exec(code)) !== null) {
+    const k = Object.entries(m.groups).find(([,v]) => v !== undefined)[0];
+    const v = m[0];
+    if (k === 'SKIP' || k === 'NEWLINE') continue;
+    if (k === 'MISMATCH') throw new Error(`Unexpected character: '${v}'`);
+    tokens.push([k,v]);
+  }
+  return tokens;
+}
+
+// ─── AST BUILDER ─────────────────────────────────────────────────────────────
+function Node(v, ch=[]) { return { value:v, children:ch }; }
+function buildAST(tokens) {
+  let i = 0; const prog = Node('PROGRAM');
+  while (i < tokens.length) {
+    if (i+2 < tokens.length && tokens[i][0]==='ID' && tokens[i+1][0]==='ASSIGN') {
+      const v = tokens[i][1]; i += 2;
+      if (i < tokens.length && (tokens[i][0]==='NUMBER'||tokens[i][0]==='ID')) {
+        if (i+2 < tokens.length && tokens[i+1] && tokens[i+1][0]==='ARITH') {
+          prog.children.push(Node('=',[Node(v),Node(tokens[i+1][1],[Node(tokens[i][1]),Node(tokens[i+2][1])])])); i+=3;
+        } else { prog.children.push(Node('=',[Node(v),Node(tokens[i][1])])); i+=1; }
+      } continue;
+    }
+    if (i < tokens.length && tokens[i][0]==='KEYWORD' && tokens[i][1]==='if') {
+      i++;
+      if (i+2 < tokens.length && tokens[i][0]==='ID' && tokens[i+1][0]==='RELOP') {
+        const cond = Node(tokens[i+1][1],[Node(tokens[i][1]),Node(tokens[i+2][1])]);
+        const ifN = Node('IF',[Node('COND',[cond])]); i+=3;
+        if (i < tokens.length && tokens[i][0]==='COLON') i++;
+        const then = Node('THEN');
+        if (i < tokens.length && tokens[i][0]==='ID' && i+2 < tokens.length && tokens[i+1][0]==='ASSIGN') {
+          const v2=tokens[i][1]; i+=2;
+          if (i+2 < tokens.length && tokens[i+1] && tokens[i+1][0]==='ARITH') { then.children.push(Node('=',[Node(v2),Node(tokens[i+1][1],[Node(tokens[i][1]),Node(tokens[i+2][1])])])); i+=3; }
+          else { then.children.push(Node('=',[Node(v2),Node(tokens[i][1])])); i+=1; }
+        }
+        ifN.children.push(then);
+        if (i < tokens.length && tokens[i][0]==='KEYWORD' && tokens[i][1]==='else') {
+          i++; if (i < tokens.length && tokens[i][0]==='COLON') i++;
+          const el = Node('ELSE');
+          if (i < tokens.length && tokens[i][0]==='ID' && i+2 < tokens.length && tokens[i+1][0]==='ASSIGN') {
+            const v3=tokens[i][1]; i+=2;
+            if (i+2 < tokens.length && tokens[i+1] && tokens[i+1][0]==='ARITH') { el.children.push(Node('=',[Node(v3),Node(tokens[i+1][1],[Node(tokens[i][1]),Node(tokens[i+2][1])])])); i+=3; }
+            else { el.children.push(Node('=',[Node(v3),Node(tokens[i][1])])); i+=1; }
+          }
+          ifN.children.push(el);
+        }
+        prog.children.push(ifN);
+      } continue;
+    }
+    if (i < tokens.length && tokens[i][0]==='KEYWORD' && tokens[i][1]==='print') {
+      i++; if (i < tokens.length && tokens[i][0]==='LPAREN') i++;
+      if (i < tokens.length && tokens[i][0]==='ID') { prog.children.push(Node('PRINT',[Node(tokens[i][1])])); i++; }
+      if (i < tokens.length && tokens[i][0]==='RPAREN') i++;
+      continue;
+    }
+    i++;
+  }
+  return prog;
+}
+
+// ─── SEMANTICS ────────────────────────────────────────────────────────────────
+function semantics(ast) {
+  const st = {};
+  function tr(n) { if (n.value==='='&&n.children.length) st[n.children[0].value]='int'; (n.children||[]).forEach(tr); }
+  tr(ast); return st;
+}
+
+// ─── TAC GENERATION ──────────────────────────────────────────────────────────
+let tc=1, lc=1;
+function nT() { return `t${tc++}`; }
+function nL() { return `L${lc++}`; }
+function genTAC(ast) {
+  tc=1; lc=1; const code=[];
+  for (const node of ast.children) {
+    if (node.value==='=') {
+      const l=node.children[0].value, r=node.children[1];
+      if (['+','-','*','/'].includes(r.value)&&r.children.length===2) { const t=nT(); code.push(`${t} = ${r.children[0].value} ${r.value} ${r.children[1].value}`); code.push(`${l} = ${t}`); }
+      else code.push(`${l} = ${r.value}`);
+    } else if (node.value==='IF') {
+      const cond=node.children[0].children[0];
+      const L1=nL(),L2=nL(),L3=nL();
+      code.push(`if ${cond.children[0].value} ${cond.value} ${cond.children[1].value} goto ${L1}`);
+      code.push(`goto ${L2}`); code.push(`${L1}:`);
+      if (node.children.length>1&&node.children[1].children.length) {
+        const s=node.children[1].children[0];
+        if (s.value==='=') { const rhs=s.children[1]; if (['+','-','*','/'].includes(rhs.value)) { const t=nT(); code.push(`${t} = ${rhs.children[0].value} ${rhs.value} ${rhs.children[1].value}`); code.push(`${s.children[0].value} = ${t}`); } else code.push(`${s.children[0].value} = ${rhs.value}`); }
+      }
+      code.push(`goto ${L3}`); code.push(`${L2}:`);
+      if (node.children.length>2&&node.children[2].children.length) {
+        const s=node.children[2].children[0];
+        if (s.value==='=') { const rhs=s.children[1]; if (['+','-','*','/'].includes(rhs.value)) { const t=nT(); code.push(`${t} = ${rhs.children[0].value} ${rhs.value} ${rhs.children[1].value}`); code.push(`${s.children[0].value} = ${t}`); } else code.push(`${s.children[0].value} = ${rhs.value}`); }
+      }
+      code.push(`${L3}:`);
+    } else if (node.value==='PRINT') {
+      code.push(`print ${node.children[0].value}`);
+    }
+  }
+  return code;
+}
+
+// ─── OPTIMIZATION ─────────────────────────────────────────────────────────────
+function optimize(tac) {
+  let temp=[]; let i=0;
+  while (i<tac.length) {
+    const line=tac[i].trim(); if(!line){temp.push(tac[i]);i++;continue;}
+    if (line.includes('=')&&!line.includes('if ')&&!line.includes('goto ')&&!line.includes('print')&&!line.endsWith(':')) {
+      try { const[left,rhs]=line.split(' = ',2).map(x=>x.trim()); const parts=rhs.split(' '); if(parts.length===3&&/^\d+$/.test(parts[0])&&/^\d+$/.test(parts[2])){const[a,op,b]=[parseInt(parts[0]),parts[1],parseInt(parts[2])];const val=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:op==='/'?Math.floor(a/b):null;if(val!==null){temp.push(`${left} = ${val}`);i++;continue;}} } catch(e){}
+    }
+    if (i+1<tac.length) {
+      try { const[l1,r1]=tac[i].split(' = ',2).map(x=>x.trim()); const[l2,r2]=tac[i+1].split(' = ',2).map(x=>x.trim()); if(r2===l1&&l1.startsWith('t')){temp.push(`${l2} = ${r1}`);i+=2;continue;} } catch(e){}
+    }
+    temp.push(tac[i]); i++;
+  }
+  const used=new Set();
+  for (const line of temp) {
+    const l=line.trim();
+    if(l.includes('print')){const p=l.split(' ');if(p.length>1)used.add(p[p.length-1]);}
+    else if(l.includes('if ')){l.split(' ').forEach(p=>{if(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(p)&&!p.startsWith('L')&&!p.startsWith('t'))used.add(p);});}
+    else if(l.includes('=')){const rhs=(l.split(' = ',2)[1]||'');rhs.split(' ').forEach(p=>{if(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(p)&&!p.startsWith('t')&&!p.startsWith('L'))used.add(p);});}
+  }
+  return temp.filter(line=>{
+    const l=line.trim();
+    if(l.includes('=')&&!l.includes('if ')&&!l.includes('goto ')&&!l.includes('print')&&!l.endsWith(':')){
+      const left=(l.split(' = ',2)[0]||'').trim();
+      if(!used.has(left)&&!left.startsWith('t'))return false;
+    }
+    return true;
+  });
+}
+
+// ─── PARSE TAC INPUT (for phases 4 & 5) ─────────────────────────────────────
+function parseTACInput(raw) {
+  return raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+}
+
+// ─── ASM GENERATION ──────────────────────────────────────────────────────────
+function genASM(opt) {
+  const code=[]; let rc=1;
+  for (const line of opt) {
+    const l=line.trim(); if(!l)continue;
+    if(l.endsWith(':')){code.push({type:'label',text:l});continue;}
+    if(l.startsWith('if ')){
+      const p=l.split(' ');
+      code.push({type:'instr',text:`LOAD R${rc}, ${p[1]};load ${p[1]}`});
+      code.push({type:'instr',text:`CMP R${rc}, ${p[3]};cmp ${p[1]} ${p[2]} ${p[3]}`});
+      code.push({type:'instr',text:`JMP_IF ${p[2]} ${p[5]};conditional branch`});
+      rc++; continue;
+    }
+    if(l.startsWith('goto ')){code.push({type:'instr',text:`JMP ${l.split(' ')[1]}`});continue;}
+    if(l.startsWith('print ')){code.push({type:'instr',text:`PRINT ${l.split(' ')[1]};output value`});continue;}
+    if(l.includes(' = ')){
+      const[left,rhs]=l.split(' = ',2).map(x=>x.trim());
+      const parts=rhs.split(' ');
+      if(parts.length===3){
+        const op={'+':'ADD','-':'SUB','*':'MUL','/':'DIV'}[parts[1]]||parts[1];
+        code.push({type:'instr',text:`LOAD R${rc}, ${parts[0]};operand`});
+        code.push({type:'instr',text:`LOAD R${rc+1}, ${parts[2]};operand`});
+        code.push({type:'instr',text:`${op} R${rc+2}, R${rc}, R${rc+1};${left} = ${rhs}`});
+        code.push({type:'instr',text:`STORE ${left}, R${rc+2};store result`});
+        rc+=3;
+      } else if(/^\d+$/.test(rhs)){
+        code.push({type:'instr',text:`MOV R${rc}, #${rhs};constant ${rhs}`});
+        code.push({type:'instr',text:`STORE ${left}, R${rc};${left} = ${rhs}`});
+        rc++;
+      } else {
+        code.push({type:'instr',text:`LOAD R${rc}, ${rhs};load ${rhs}`});
+        code.push({type:'instr',text:`STORE ${left}, R${rc};${left} = ${rhs}`});
+        rc++;
+      }
+    }
+  }
+  return code;
+}
+</script>
+</body>
+</html>
